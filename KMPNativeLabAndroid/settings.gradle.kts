@@ -24,3 +24,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "KMPNativeLabAndroid"
 include(":app")
+include(":shared")
