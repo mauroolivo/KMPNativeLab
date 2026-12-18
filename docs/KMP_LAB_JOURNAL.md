@@ -72,3 +72,11 @@ Verification from `KMPNativeLabAndroid/`:
 - Stage 1.2's unit tests and comprehensive contract/rounding/overflow coverage have **not** been run or added. The previously documented KGP/Gradle compatibility concern remains for Stage 3.
 
 Existing staged generated files were preserved; the new edits are unstaged. No commit was made.
+
+### 1.2 Android logic tests completed — 2026-12-18
+
+Added `KMPNativeLabAndroid/app/src/test/java/com/mauroolivo/kmpnativelabandroid/CurrencyConverterTest.kt` with seven JVM tests: the 100.00 EUR→108.50 USD fixture; canonical input and zero; same-currency including `Long.MAX_VALUE`; absent USD→EUR rate including zero; values below, at and above a half-cent tie; malformed, negative, non-finite and out-of-range input; and the exact checked-multiplication boundary. At the fixture rate, 1.00 EUR produces 108.5 cents and rounds half-up to 109 cents. The largest amount whose intermediate multiplication fits is 85,008,037,206.03 EUR; the next cent returns `Overflow`.
+
+From `KMPNativeLabAndroid/`, `./gradlew --offline :app:testDebugUnitTest :app:assembleDebug` **passed**: seven converter tests and the generated arithmetic test, with no failures or skips. XML results are in `app/build/test-results/testDebugUnitTest/` and the HTML report is `app/build/reports/tests/testDebugUnitTest/index.html`. No emulator, network resolution, dependency changes or new commit were needed.
+
+Kotlin's `data class` supplies value-based equality, allowing the tests to compare `Success` results directly. The parser's nullable `Long?` represents an invalid parse internally; the public sealed `ConversionResult` translates that into explicit success or error variants. The prior compatibility warning remains for Stage 3; iOS behavior and parity remain unverified until Stage 2.

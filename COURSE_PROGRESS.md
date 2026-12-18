@@ -4,18 +4,18 @@ The only live course status file. Update after every exercise. Keep detailed tec
 
 ## Resume here
 
-- Current stage/exercise: 1.2
-- IDE: Android Studio
-- Status: Stage 1.1 complete; Android converter baseline built and run on the emulator.
-- Next action: Add the Stage 1.2 JVM tests for the agreed contract.
-- Blockers: None for the baseline build; check KGP/Gradle compatibility before the KMP stage.
+- Current stage/exercise: 2.1
+- IDE: Xcode
+- Status: Stage 1 complete; Android baseline and JVM contract tests pass.
+- Next action: Open Xcode and follow `02_IOS_NATIVE_PROMPT.md` for the standalone SwiftUI baseline.
+- Blockers: None for Stage 2; check KGP/Gradle compatibility before the KMP stage.
 
 ## Checklist
 
 - [x] 0.1 Toolchain
 - [x] 0.2 Repository and fixture contract
 - [x] 1.1 Android baseline
-- [ ] 1.2 Android tests
+- [x] 1.2 Android tests
 - [ ] 2.1 iOS baseline
 - [ ] 2.2 iOS tests and parity
 - [ ] 3.1 KMP module and targets
@@ -49,16 +49,16 @@ The only live course status file. Update after every exercise. Keep detailed tec
 - Fixture specification / rounding: Integer minor units; rates in millionths; half-up ties; exact inputs, failures and overflow rules in `docs/KMP_LAB_JOURNAL.md`.
 - Native baselines: Android Compose screen uses a plain Kotlin converter and the fixed EUR→USD fixture; iOS pending.
 - Direct integration configuration: Pending.
-- Known constraints and unverified items: Reverse fixture rate is unavailable; Android contract unit tests remain for 1.2. KGP/Gradle compatibility needs review before Stage 3.
+- Known constraints and unverified items: Reverse fixture rate is unavailable; iOS parity is not yet verified. KGP/Gradle compatibility needs review before Stage 3.
 - Journal / evidence: `docs/KMP_LAB_JOURNAL.md`.
 
 ## Last handoff (overwrite each time)
 
-- Completed exercise: 1.1 Android baseline.
-- What changed (paths): `KMPNativeLabAndroid/app/src/main/`, `docs/android-stage-1.1-baseline.png`, `docs/KMP_LAB_JOURNAL.md`, `COURSE_PROGRESS.md`.
-- Verification (pass/fail/unverified, exact evidence location): Offline debug build passed; Pixel_8 emulator displayed 100.00 EUR → 108.50 USD. Screenshot and details in the journal.
-- Open issue: Fixture/rounding/invalid input unit tests remain for 1.2; check KGP/Gradle compatibility before adding KMP.
-- Next exercise, IDE and prompt: 1.2 Android tests, Android Studio, `01_ANDROID_NATIVE_PROMPT.md`.
-- Git checkpoint if approved: Generated project files were already staged; subsequent edits are unstaged, and no commit was created.
+- Completed exercise: 1.2 Android tests.
+- What changed (paths): `KMPNativeLabAndroid/app/src/test/java/com/mauroolivo/kmpnativelabandroid/CurrencyConverterTest.kt`, `docs/KMP_LAB_JOURNAL.md`, `COURSE_PROGRESS.md`.
+- Verification (pass/fail/unverified, exact evidence location): `./gradlew --offline :app:testDebugUnitTest :app:assembleDebug` passed; 7 converter tests and 1 generated test passed. Reports under `KMPNativeLabAndroid/app/build/reports/tests/testDebugUnitTest/`.
+- Open issue: iOS parity remains unverified; check KGP/Gradle compatibility before adding KMP.
+- Next exercise, IDE and prompt: 2.1 iOS baseline, Xcode, `02_IOS_NATIVE_PROMPT.md`.
+- Git checkpoint if approved: Existing latest commit was `c1c1c65` at the start of 1.2; the 1.2 changes are uncommitted.
 
 Check off an exercise only after its required checks succeed, or record the explicitly accepted limitation. Do not mark optional work as completed if skipped.
