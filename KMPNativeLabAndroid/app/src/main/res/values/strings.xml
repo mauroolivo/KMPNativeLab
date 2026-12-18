@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">KMPNativeLabAndroid</string>
+    <string name="converter_title">Currency converter</string>
+    <string name="amount">Amount</string>
+    <string name="source_currency">From</string>
+    <string name="destination_currency">To</string>
+    <string name="conversion_result">Result: %1$s %2$s</string>
+    <string name="invalid_amount">Enter a nonnegative amount with up to two decimal places using a dot.</string>
+    <string name="missing_rate">No fixture rate is available for this currency pair.</string>
+    <string name="conversion_overflow">The amount is too large to convert.</string>
+</resources>

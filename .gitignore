@@ -1,0 +1,10 @@
+.DS_Store
+.idea/
+.gradle/
+.kotlin/
+local.properties
+**/build/
+DerivedData/
+xcuserdata/
+*.xcuserstate
+*.xcuserdatad/
