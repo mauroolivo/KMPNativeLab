@@ -80,3 +80,32 @@ Added `KMPNativeLabAndroid/app/src/test/java/com/mauroolivo/kmpnativelabandroid/
 From `KMPNativeLabAndroid/`, `./gradlew --offline :app:testDebugUnitTest :app:assembleDebug` **passed**: seven converter tests and the generated arithmetic test, with no failures or skips. XML results are in `app/build/test-results/testDebugUnitTest/` and the HTML report is `app/build/reports/tests/testDebugUnitTest/index.html`. No emulator, network resolution, dependency changes or new commit were needed.
 
 Kotlin's `data class` supplies value-based equality, allowing the tests to compare `Success` results directly. The parser's nullable `Long?` represents an invalid parse internally; the public sealed `ConversionResult` translates that into explicit success or error variants. The prior compatibility warning remains for Stage 3; iOS behavior and parity remain unverified until Stage 2.
+
+## Stage 2 — Standalone native iOS
+
+### 2.1 iOS baseline completed — 2026-12-18
+
+Reused `KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj` (target and scheme `KMPNativeLabIOS`, deployment target iOS 27.2). `ContentView.swift` uses `@State` to own an `@Observable` model, and `@Bindable` supplies SwiftUI control bindings. Observation availability was checked in the installed iOS 27.2 SDK's `Observation.swiftinterface`. The UI uses a dot and two-digit output to match the Android fixtures.
+
+`CurrencyConverter.swift` implements the fixture independently of SwiftUI, Kotlin and Gradle. It uses `Int64` cents, a directed EUR→USD rate in millionths, checked multiplication and half-up rounding. A Swift enum distinguishes success, invalid input, missing rate and overflow. No external dependencies or nested repository were added.
+
+From the repository root, with `SIM=E954B6A1-A2B2-4C0D-9AFB-29D57B8709A1` (iPhone 17, iOS 27.2) and `BUILD_DIR` a temporary derived-data directory:
+
+- `xcodebuild -project KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj -scheme KMPNativeLabIOS -configuration Debug -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$BUILD_DIR" CODE_SIGNING_ALLOWED=NO build` returned **BUILD SUCCEEDED** with Xcode 27.2 (27B52) and Swift 6.4.2 (project language mode Swift 5). App Intents metadata was skipped because the app has no App Intents dependency.
+- `xcrun simctl boot "$SIM"`, `xcrun simctl bootstatus "$SIM" -b`, `xcrun simctl install "$SIM" "$BUILD_DIR/Build/Products/Debug-iphonesimulator/KMPNativeLabIOS.app"`, and `xcrun simctl launch "$SIM" com.mauroolivo.KMPNativeLabIOS` succeeded. Captured the screen using `xcrun simctl io "$SIM" screenshot`; Vision text recognition confirmed `100.00` and `108.50 USD`. Evidence: `docs/ios-stage-2.1-baseline.png`.
+- Only the default screen was verified. Swift unit tests, full Android fixture parity, and the shared-domain API decision are deferred to 2.2. No commit was made.
+
+### 2.2 iOS tests and parity completed — 2026-12-18
+
+Added `KMPNativeLabIOSTests`, an app-hosted unit-test target under the `KMPNativeLabIOS` scheme. The target uses Xcode's bundled Swift Testing (`@Test`, `#expect`) and `@testable import KMPNativeLabIOS`, so the tests exercise the converter built into the app. The suite runs on the main actor to match the app target's default isolation. Checked the target setup against the installed Xcode 27.2 `Unit Testing Bundle.xctemplate`; the `.xcproj` target wiring was confirmed with Xcode's `-convert-project` in a temporary project copy. No app behavior, deployment settings, or Android source changed.
+
+The seven Swift cases mirror the seven Android converter cases, including all 30 assertions: default EUR→USD, canonical text and zero, same-currency at the signed 64-bit limit, missing reverse rate at zero and nonzero amounts, below/at/above the half-cent tie, invalid text, and the multiplication overflow boundary. In both implementations, `1.00 EUR` rounds to `1.09 USD`; `85008037206.03 EUR` still converts, while `85008037206.04 EUR` returns overflow. This verifies the scripted domain fixtures, not exhaustive parity or UI interactions.
+
+Verification:
+
+- From the root (Xcode 27.2 / Swift 6.4.2, iPhone 17 / iOS 27.2), with `RUN_DIR=$(mktemp -d)` and `SIM=E954B6A1-A2B2-4C0D-9AFB-29D57B8709A1`: `xcodebuild -project KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj -scheme KMPNativeLabIOS -configuration Debug -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$RUN_DIR/DerivedData" -resultBundlePath "$RUN_DIR/Parity.xcresult" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test` returned **TEST SUCCEEDED**. `xcrun xcresulttool get test-results summary --path "$RUN_DIR/Parity.xcresult"` confirmed 7 passed, 0 failed, 0 skipped. The machine-local result bundle was `kmp-ios-parity.lm2j74/Parity.xcresult` under `$TMPDIR`.
+- From `KMPNativeLabAndroid/`: `./gradlew --offline :app:testDebugUnitTest --tests 'com.mauroolivo.kmpnativelabandroid.CurrencyConverterTest'` returned **BUILD SUCCESSFUL**. `app/build/test-results/testDebugUnitTest/TEST-com.mauroolivo.kmpnativelabandroid.CurrencyConverterTest.xml` confirmed 7 passed, 0 failed, 0 errors, 0 skipped.
+
+**Shared domain API for Stage 3.** Start with `convert(amountText: String, source: Currency, destination: Currency): ConversionResult` and a two-value currency enum (`EUR`, `USD`). Shared code validates canonical ASCII decimal input and returns either success with signed 64-bit minor units or a typed `InvalidAmount`, `MissingRate`, or `Overflow` result, not a localized message or thrown exception. It owns the fixture lookup and checked integer arithmetic: cents, rate millionths, and half-up ties; an out-of-range input is `InvalidAmount`, while an out-of-range multiplication is `Overflow`. Same currency requires no rate; the missing reverse rate remains an error even at zero. This is a domain contract, not a claim about the generated Swift interface.
+
+The two native converters currently duplicate parsing, rate lookup, rounding and failure mapping; keep both baselines intact until their integration exercises. SwiftUI and Compose continue to own presentation state, input controls, lifecycle, localization, result formatting and error copy. If localized numeric input is introduced later, the native UI adapter can normalize it to canonical text before calling the shared converter. No KMP module was added and no commit was made. Next: Android Studio, `03_KMP_SHARED_MODULE_PROMPT.md`, exercise 3.1.
