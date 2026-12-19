@@ -169,6 +169,28 @@ Verification from `KMPNativeLabAndroid/`:
 
 The prior iOS Kotlin/Native test-link cache warnings remain unresolved and iOS framework integration is not yet verified. No commit was made; the last existing commit at the start of this exercise was `2a5a46d`.
 
+## Stage 6 — Async repository and native interop
+
+### 6.1 Shared async repository completed — 2026-12-19
+
+Added pinned dependency versions to the Android Gradle version catalog: Ktor 3.6.3 and kotlinx.coroutines 1.11.0. Applied Kotlin serialization plugin 2.5.0, aligned with the Kotlin compiler. Ktor's Kotlinx JSON content-negotiation module supplies the serializer runtime. Added common dependencies for Ktor client core, JSON content negotiation, and MockEngine, plus coroutines core. Common tests use `kotlinx-coroutines-test`. No platform engines are configured because the course repository uses a deterministic mock transport and must not contact a live service.
+
+Compatibility/references checked on 2026-12-19:
+
+- Ktor [release notes](https://ktor.io/docs/releases.html) show 3.6.3 released 2026-12-17; Ktor [client testing](https://ktor.io/docs/client-testing.html) documents MockEngine for tests, and [client engines](https://ktor.io/docs/client-engines.html) documents per-platform engines/defaults. Ktor's [multiplatform tutorial](https://ktor.io/docs/client-create-multiplatform-application.html) demonstrates kotlinx.coroutines 1.11.0 and common coroutine dependencies. Kotlin [serialization docs](https://kotlinlang.org/docs/serialization.html) describe multiplatform JSON support; its compiler plugin uses the project Kotlin version.
+- Added `shared/src/commonMain/kotlin/com/mauroolivo/kmpnativelab/shared/RateRepository.kt`. The public no-argument repository creates an HttpClient configured with `ContentNegotiation` and a Ktor `MockEngine` that responds from a fixed JSON fixture. Its host is `fixture.invalid` and is intercepted by MockEngine; no network request is made. Tests can inject another engine internally to vary the payload/status. To use real service data later, replace the fixture engine with selected platform engines and an approved endpoint.
+- `loadRate(source, destination)` is cancellable and maps success to `RateQuote`, non-success HTTP statuses to `HttpFailure(statusCode)`, malformed JSON or nonpositive rate data to `InvalidResponse`, and absent directed pairs to `MissingRate`. Cancellation is rethrown, not converted to a domain error. Unexpected transport exceptions are not swallowed. `close()` closes the client.
+- `observeFixtureUpdates()` is a cold Flow: each collector starts with 1.085, waits 250 ms, then emits 1.090. It owns no long-lived scope; collection lifetime/cancellation belongs to the caller. The repository owns the client, and callers must call `close()` when done.
+- `RateRepositoryTest.kt` covers default fixture decoding, malformed JSON/nonpositive rates, missing pairs, HTTP 503, ordered Flow values, cancelling Flow collection, and cancellation reaching the suspended MockEngine request.
+
+Verification from `KMPNativeLabAndroid/`:
+
+- `./gradlew :shared:testAndroidHostTest :shared:iosSimulatorArm64Test :shared:linkDebugFrameworkIosArm64 :shared:linkDebugFrameworkIosSimulatorArm64 :app:testDebugUnitTest :app:assembleDebug` returned **BUILD SUCCESSFUL**. Android shared reports contain 7 converter + 6 repository tests (13 total, no failures/errors/skips); iOS simulator shared reports contain the same 13 passing tests. The app JVM test and Android debug assembly passed.
+- Gradle linked both iOS frameworks. The regenerated binary header at `shared/build/bin/iosSimulatorArm64/debugFramework/KMPNativeLabShared.framework/Headers/KMPNativeLabShared.h` exposes `RateRepository.init()`, callback-shaped `loadRate(source:destination:completionHandler:)`, `observeFixtureUpdates()` as the raw exported Kotlin Flow protocol, and `close()`. This confirms Objective-C framework API shape only; the Swift adapter/Flow bridge and actual Swift call are deferred to 6.3.
+- Kotlin/Native linking again emitted warnings that it could not open cached archive members under `~/.konan/.../klib/cache/ios_simulator_arm64-gSTATIC-system`; the Gradle task and 13 iOS simulator tests nevertheless passed. The cache issue remains unresolved; no cache deletion was attempted.
+
+No Android UI, Swift implementation or live networking was added. Next: Stage 6.2, connect the shared repository to the native Android UI.
+
 ## Stage 5 — Xcode integration
 
 ### 5.1 Direct integration preflight — 2026-12-19 (in progress)

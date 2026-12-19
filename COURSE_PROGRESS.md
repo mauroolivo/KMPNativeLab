@@ -4,11 +4,11 @@ The only live course status file. Update after every exercise. Keep detailed tec
 
 ## Resume here
 
-- Current stage/exercise: 6.1
+- Current stage/exercise: 6.2
 - IDE: Android Studio
-- Status: Stage 5 complete; SwiftUI uses the shared converter, and eight Swift tests and the simulator rebuild checks passed.
-- Next action: Open `06_ADVANCED_INTEROP_PROMPT.md` in Android Studio for the shared async repository.
-- Limitations: Simulator only; device signing and runtime are unverified.
+- Status: Stage 6.1 complete; shared Ktor repository and Flow fixtures pass on Android and iOS simulator.
+- Next action: Connect the repository to the native Compose screen with refresh, loading, error and retry.
+- Limitations: The repository deliberately uses Ktor MockEngine fixtures; no real service or platform networking engine is configured.
 
 ## Checklist
 
@@ -50,16 +50,16 @@ The only live course status file. Update after every exercise. Keep detailed tec
 - Native apps: Compose calls the shared Kotlin converter directly; SwiftUI calls it through a thin Swift adapter. Both retain native presentation.
 - Shared API: `CurrencyConverter.convert(amountText, source, destination)` returns success with integer minor units or a typed domain failure. Shared fixture tests pass on Android and iOS simulator.
 - Direct integration configuration: App-only Run Script before Compile Sources invokes `./gradlew --offline :shared:embedAndSignAppleFrameworkForXcode`; app-only script sandbox exception approved. Static link; no embedding.
-- Known constraints and unverified items: No reverse fixture rate. iOS device execution is unverified. The iOS test linker emitted cache warnings, and Xcode 27.2 is newer than Kotlin's listed 27.0.
+- Known constraints and unverified items: No reverse fixture rate. iOS device execution is unverified. Kotlin/Native test linking emitted cached-archive warnings; Xcode 27.2 is newer than Kotlin's listed 27.0.
 - Journal / evidence: `docs/KMP_LAB_JOURNAL.md`, `docs/ios-stage-2.1-baseline.png`, `docs/ios-stage-5.2-shared.png`.
 
 ## Last handoff (overwrite each time)
 
-- Completed exercise: 5.2 Swift adapter and regression checks.
-- What changed: Swift converter adapter and fallback message, removed startup smoke call, added a boundary test and simulator evidence.
-- Verification: Eight Swift tests passed on iPhone 17 / iOS 27.2. Wrong linker flag gave the expected error; restoring it built successfully. Xcode rebuilt Kotlin for both rate changes; the UI showed 108.50 → 110.00 → 108.50 USD.
-- Open issue: Device signing and runtime were not tested. Shared code and link settings were restored after the experiments.
-- Next exercise, IDE and prompt: 6.1 Shared async repository, Android Studio, `06_ADVANCED_INTEROP_PROMPT.md`.
-- Git checkpoint if approved: No commit made for 5.2.
+- Completed exercise: 6.1 shared async repository.
+- What changed: Pinned Ktor/coroutines dependencies, common repository and DTO, deterministic MockEngine/Flow fixtures, common tests, journal and progress.
+- Verification: 13 shared tests passed on Android and 13 on iOS simulator; app JVM tests and Android build passed; device and simulator frameworks linked. Exported suspend callback and Flow API recorded in journal.
+- Open issue: No live endpoint or platform networking engine is configured; UI integration is 6.2. Kotlin/Native linker emitted cache warnings despite passing.
+- Next exercise, IDE and prompt: 6.2 Android async UI, Android Studio, `06_ADVANCED_INTEROP_PROMPT.md`.
+- Git checkpoint if approved: Stage 6.1 changes are uncommitted; existing last commit was `1618573`.
 
 Check off an exercise only after its required checks succeed, or record the explicitly accepted limitation. Do not mark optional work as completed if skipped.
