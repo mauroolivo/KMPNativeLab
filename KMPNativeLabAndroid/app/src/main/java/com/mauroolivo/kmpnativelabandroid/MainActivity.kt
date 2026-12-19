@@ -29,6 +29,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import com.mauroolivo.kmpnativelab.shared.ConversionResult
+import com.mauroolivo.kmpnativelab.shared.Currency
+import com.mauroolivo.kmpnativelab.shared.CurrencyConverter
 import com.mauroolivo.kmpnativelabandroid.ui.theme.KMPNativeLabAndroidTheme
 
 class MainActivity : ComponentActivity() {
@@ -113,6 +116,9 @@ private fun CurrencySelector(label: String, selected: Currency, onSelect: (Curre
         }
     }
 }
+
+private fun formatMinorUnits(minorUnits: Long): String =
+    "${minorUnits / 100}.${(minorUnits % 100).toString().padStart(2, '0')}"
 
 @Preview(showBackground = true)
 @Composable

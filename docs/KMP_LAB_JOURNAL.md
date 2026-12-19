@@ -150,3 +150,21 @@ Verification from `KMPNativeLabAndroid/`:
 - The generated simulator framework header declares `CurrencyConverter`, `Currency`, `ConversionResult` and its result variants, including `convert(amountText:source:destination:)`. This verifies the exported header shape, not a Swift compiler import or app integration. Device and simulator frameworks were linked again; neither native app has switched to the shared converter.
 
 The existing Stage 3.1 changes remain uncommitted. No new commit was made. Next: Stage 4.1 in Android Studio with `04_ANDROID_INTEGRATION_PROMPT.md`.
+
+## Stage 4 — Android integration
+
+### 4.1 Shared converter integration completed — 2026-12-19
+
+Added `implementation(project(":shared"))` to `KMPNativeLabAndroid/app/build.gradle.kts`. `MainActivity.kt` now imports the shared `Currency`, `CurrencyConverter` and `ConversionResult`; amount/result formatting, Compose state and error copy remain Android-owned. Removed the redundant Android-only production converter and its duplicate contract test file; the full contract tests remain in shared `commonTest`.
+
+Added `app/src/androidTest/java/com/mauroolivo/kmpnativelabandroid/ConverterIntegrationTest.kt` to verify the shared result appears in Compose, updates after amount editing, maps invalid input to Android error copy, and preserves shared currency selections across activity recreation before displaying the missing-rate error. No iOS app files changed.
+
+Verification from `KMPNativeLabAndroid/`:
+
+- `./gradlew --offline :app:dependencyInsight --configuration debugRuntimeClasspath --dependency shared` resolved `project :shared`, variant `androidRuntimeElements`, with the Android JVM runtime attributes. Gradle CLI configuration/build succeeded; the user confirmed that Android Studio's Gradle sync completed successfully.
+- The initial offline instrumentation run could not resolve the uncached Android unified-test-platform runner artifact. With permission, an online Gradle run downloaded the missing test dependencies. During test authoring, a compilation error for the unavailable `onLast()` helper was corrected by indexing the matching nodes.
+- `./gradlew --offline :shared:testAndroidHostTest :app:testDebugUnitTest :app:assembleDebug :app:connectedDebugAndroidTest` passed. Reports: `shared/build/test-results/testAndroidHostTest/` (7 shared tests, up to date from the previous successful run), `app/build/test-results/testDebugUnitTest/` (1 generated JVM test), and `app/build/outputs/androidTest-results/connected/debug/` (3 integration tests plus 1 generated instrumentation test; no failures or skips).
+- Installed and launched the debug APK on the already-running `Pixel_8` emulator (Android 17 / API 37). Its default `100.00 EUR` displayed `108.50 USD`. Visual comparison with `docs/android-stage-1.1-baseline.png` showed the same screen layout and result, apart from the status-bar time; the new capture is `docs/android-stage-4.1-baseline.png`. The test runner removed the app after the first instrumentation run, so it was reinstalled before the manual check.
+- Propagation check: temporarily changed only the shared EUR→USD fixture from `1_085_000` to `1_100_000` millionths, ran `./gradlew --offline :app:assembleDebug`, installed the rebuilt APK and observed `100.00 EUR → 110.00 USD`. Evidence: `docs/android-stage-4.1-temporary-rate.png` (intentionally non-contract fixture). Restored `1_085_000`, reran the offline tests/build, reinstalled the final APK, and observed `108.50 USD` again. The shared source has no remaining diff from the committed fixture.
+
+The prior iOS Kotlin/Native test-link cache warnings remain unresolved and iOS framework integration is not yet verified. No commit was made; the last existing commit at the start of this exercise was `2a5a46d`.
