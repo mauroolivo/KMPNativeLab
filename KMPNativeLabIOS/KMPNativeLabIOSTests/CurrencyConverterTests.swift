@@ -55,4 +55,12 @@ struct CurrencyConverterTests {
         #expect(CurrencyConverter.convert(amount: "85008037206.04", source: .eur, destination: .usd)
             == .overflow)
     }
+
+    @Test func sharedBoundaryPreservesExactInt64AndTypedFailure() {
+        let amount = "90071992547409.93"
+        #expect(CurrencyConverter.convert(amount: amount, source: .usd, destination: .usd)
+            == .success(minorUnits: 9_007_199_254_740_993))
+        #expect(CurrencyConverter.convert(amount: amount, source: .usd, destination: .eur)
+            == .missingRate)
+    }
 }

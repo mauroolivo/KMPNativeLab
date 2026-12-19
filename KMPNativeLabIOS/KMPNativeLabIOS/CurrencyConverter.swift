@@ -1,3 +1,5 @@
+import KMPNativeLabShared
+
 enum Currency: String, CaseIterable {
     case eur = "EUR"
     case usd = "USD"
@@ -8,30 +10,34 @@ enum ConversionResult: Equatable {
     case invalidAmount
     case missingRate
     case overflow
+    case unsupportedResult
 }
 
 enum CurrencyConverter {
-    private static let rateScale: Int64 = 1_000_000
-    private static let eurToUSDRate: Int64 = 1_085_000
-
     static func convert(amount: String, source: Currency, destination: Currency) -> ConversionResult {
-        guard let minorUnits = parseMinorUnits(amount) else { return .invalidAmount }
-        if source == destination { return .success(minorUnits: minorUnits) }
-        guard source == .eur, destination == .usd else { return .missingRate }
+        let result = KMPNativeLabShared.CurrencyConverter.shared.convert(
+            amountText: amount, source: sharedCurrency(source), destination: sharedCurrency(destination)
+        )
 
-        let (product, overflow) = minorUnits.multipliedReportingOverflow(by: eurToUSDRate)
-        guard !overflow else { return .overflow }
-
-        let (whole, remainder) = product.quotientAndRemainder(dividingBy: rateScale)
-        return .success(minorUnits: whole + (remainder >= rateScale / 2 ? 1 : 0))
+        switch result {
+        case let success as ConversionResultSuccess:
+            return .success(minorUnits: success.minorUnits)
+        case is ConversionResultInvalidAmount:
+            return .invalidAmount
+        case is ConversionResultMissingRate:
+            return .missingRate
+        case is ConversionResultOverflow:
+            return .overflow
+        default:
+            // Objective-C export presents the sealed interface as an open protocol in Swift.
+            return .unsupportedResult
+        }
     }
 
-    private static func parseMinorUnits(_ amount: String) -> Int64? {
-        guard amount.wholeMatch(of: #/[0-9]+(?:\.[0-9]{0,2})?/#) != nil else { return nil }
-        let parts = amount.split(separator: ".", omittingEmptySubsequences: false)
-        let fraction = parts.count == 2 ? parts[1] : ""
-        let digits = String(parts[0]) + fraction + String(repeating: "0", count: 2 - fraction.count)
-        let significantDigits = digits.drop(while: { $0 == "0" })
-        return significantDigits.isEmpty ? 0 : Int64(significantDigits)
+    private static func sharedCurrency(_ currency: Currency) -> KMPNativeLabShared.Currency {
+        switch currency {
+        case .eur: return .eur
+        case .usd: return .usd
+        }
     }
 }

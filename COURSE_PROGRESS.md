@@ -4,11 +4,11 @@ The only live course status file. Update after every exercise. Keep detailed tec
 
 ## Resume here
 
-- Current stage/exercise: 5.1
-- IDE: Xcode
-- Status: Stage 4.1 complete; Android uses the shared converter and emulator checks passed.
-- Next action: Open `05_IOS_INTEGRATION_PROMPT.md` in Xcode and start direct framework integration.
-- Limitations: The earlier iOS simulator test link emitted Kotlin/Native cache warnings; Xcode 27.2 app integration remains unverified.
+- Current stage/exercise: 6.1
+- IDE: Android Studio
+- Status: Stage 5 complete; SwiftUI uses the shared converter, and eight Swift tests and the simulator rebuild checks passed.
+- Next action: Open `06_ADVANCED_INTEROP_PROMPT.md` in Android Studio for the shared async repository.
+- Limitations: Simulator only; device signing and runtime are unverified.
 
 ## Checklist
 
@@ -21,8 +21,8 @@ The only live course status file. Update after every exercise. Keep detailed tec
 - [x] 3.1 KMP module and targets
 - [x] 3.2 Shared logic and tests
 - [x] 4.1 Android integration and verification
-- [ ] 5.1 Xcode direct integration
-- [ ] 5.2 Swift adapter and regression checks
+- [x] 5.1 Xcode direct integration
+- [x] 5.2 Swift adapter and regression checks
 - [ ] 6.1 Shared async repository (Android Studio)
 - [ ] 6.2 Android async UI (Android Studio)
 - [ ] 6.3 Swift interoperability and async UI (Xcode)
@@ -41,25 +41,25 @@ The only live course status file. Update after every exercise. Keep detailed tec
 | Gradle root / wrapper command                         | `KMPNativeLabAndroid/`; `cd KMPNativeLabAndroid && ./gradlew <task>`                                                                                                                                             |
 | Android app module / package / emulator               | `:app`, `com.mauroolivo.kmpnativelabandroid`; AVD `Pixel_8` available                                                                                                                                            |
 | iOS project / target / scheme / simulator             | `KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj`; target and scheme `KMPNativeLabIOS`; iPhone 17 / iOS 27.2 |
-| Shared module / framework import name / Apple targets | `KMPNativeLabAndroid/shared` (`:shared`); framework/module `KMPNativeLabShared`; `iosArm64`, `iosSimulatorArm64`; Xcode import not yet verified. |
-| Export mechanism / async adapter                      | Pending                                                                                                                                                                                                          |
+| Shared module / framework import name / Apple targets | `KMPNativeLabAndroid/shared` (`:shared`); framework/module `KMPNativeLabShared`; `iosArm64`, `iosSimulatorArm64`; Debug and Release Xcode simulator builds passed. |
+| Export mechanism / async adapter                      | Objective-C framework export; async adapter pending.                                                                                                                                                                                                          |
 
 ## Contract and decisions
 
 - Fixture specification / rounding: Integer minor units; rates in millionths; half-up ties; exact inputs, failures and overflow rules in `docs/KMP_LAB_JOURNAL.md`.
-- Native baselines: Compose now uses the shared Kotlin converter; SwiftUI still uses its independent Swift converter. Both retain native UI.
+- Native apps: Compose calls the shared Kotlin converter directly; SwiftUI calls it through a thin Swift adapter. Both retain native presentation.
 - Shared API: `CurrencyConverter.convert(amountText, source, destination)` returns success with integer minor units or a typed domain failure. Shared fixture tests pass on Android and iOS simulator.
-- Direct integration configuration: Pending.
-- Known constraints and unverified items: No reverse fixture rate. iOS still uses its baseline converter. The iOS test linker emitted cache warnings, and Xcode 27.2 is newer than Kotlin's listed 27.0.
-- Journal / evidence: `docs/KMP_LAB_JOURNAL.md`, `docs/ios-stage-2.1-baseline.png`.
+- Direct integration configuration: App-only Run Script before Compile Sources invokes `./gradlew --offline :shared:embedAndSignAppleFrameworkForXcode`; app-only script sandbox exception approved. Static link; no embedding.
+- Known constraints and unverified items: No reverse fixture rate. iOS device execution is unverified. The iOS test linker emitted cache warnings, and Xcode 27.2 is newer than Kotlin's listed 27.0.
+- Journal / evidence: `docs/KMP_LAB_JOURNAL.md`, `docs/ios-stage-2.1-baseline.png`, `docs/ios-stage-5.2-shared.png`.
 
 ## Last handoff (overwrite each time)
 
-- Completed exercise: 4.1 Android integration and verification.
-- What changed: Android app Gradle dependency, Compose imports, converter removal, Android integration tests, Stage 4 screenshots, journal and progress.
-- Verification: Android Studio Gradle sync confirmed by the user; shared Android tests, app tests and emulator integration tests passed; the fixture and reversible propagation check passed. Details and screenshots are in the journal.
-- Open issue: iOS app integration remains pending. Investigate earlier Kotlin/Native test-link cache warnings if they recur or affect integration.
-- Next exercise, IDE and prompt: 5.1 direct framework integration, Xcode, `05_IOS_INTEGRATION_PROMPT.md`.
-- Git checkpoint if approved: Stage 4 changes are uncommitted; existing last commit was `2a5a46d`.
+- Completed exercise: 5.2 Swift adapter and regression checks.
+- What changed: Swift converter adapter and fallback message, removed startup smoke call, added a boundary test and simulator evidence.
+- Verification: Eight Swift tests passed on iPhone 17 / iOS 27.2. Wrong linker flag gave the expected error; restoring it built successfully. Xcode rebuilt Kotlin for both rate changes; the UI showed 108.50 → 110.00 → 108.50 USD.
+- Open issue: Device signing and runtime were not tested. Shared code and link settings were restored after the experiments.
+- Next exercise, IDE and prompt: 6.1 Shared async repository, Android Studio, `06_ADVANCED_INTEROP_PROMPT.md`.
+- Git checkpoint if approved: No commit made for 5.2.
 
 Check off an exercise only after its required checks succeed, or record the explicitly accepted limitation. Do not mark optional work as completed if skipped.

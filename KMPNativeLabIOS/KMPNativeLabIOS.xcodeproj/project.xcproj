@@ -29,6 +29,21 @@
       "product": "Products/KMPNativeLabIOS.app",
       "product-type": "application",
       "build-phases": [
+        {
+          "kind": "script",
+          "name": "Build KMP Framework",
+          "run-on-every-build": true,
+          "shell": "/bin/sh",
+          "script": [
+            "set -eu",
+            "if [ \"${OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED:-NO}\" = YES ]; then",
+            "    exit 0",
+            "fi",
+            "cd \"${SRCROOT}/../KMPNativeLabAndroid\"",
+            "./gradlew --offline :shared:embedAndSignAppleFrameworkForXcode",
+            "",
+          ],
+        },
         "compile-sources",
         "frameworks",
         "resources",
@@ -39,6 +54,7 @@
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "ENABLE_PREVIEWS": "YES",
+        "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
         "GENERATE_INFOPLIST_FILE": "YES",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
@@ -50,6 +66,11 @@
           "@executable_path/Frameworks",
         ],
         "MARKETING_VERSION": "1.0",
+        "OTHER_LDFLAGS": [
+          "$(inherited)",
+          "-framework",
+          "KMPNativeLabShared",
+        ],
         "PRODUCT_BUNDLE_IDENTIFIER": "com.mauroolivo.KMPNativeLabIOS",
         "PRODUCT_NAME": "$(TARGET_NAME)",
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
@@ -60,8 +81,7 @@
         "SWIFT_VERSION": "5.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
       },
-    },
-    {
+    }, {
       "name": "KMPNativeLabIOSTests",
       "id": "BCB507F188C4449596E4608F",
       "product": "Products/KMPNativeLabIOSTests.xctest",

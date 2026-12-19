@@ -168,3 +168,48 @@ Verification from `KMPNativeLabAndroid/`:
 - Propagation check: temporarily changed only the shared EUR→USD fixture from `1_085_000` to `1_100_000` millionths, ran `./gradlew --offline :app:assembleDebug`, installed the rebuilt APK and observed `100.00 EUR → 110.00 USD`. Evidence: `docs/android-stage-4.1-temporary-rate.png` (intentionally non-contract fixture). Restored `1_085_000`, reran the offline tests/build, reinstalled the final APK, and observed `108.50 USD` again. The shared source has no remaining diff from the committed fixture.
 
 The prior iOS Kotlin/Native test-link cache warnings remain unresolved and iOS framework integration is not yet verified. No commit was made; the last existing commit at the start of this exercise was `2a5a46d`.
+
+## Stage 5 — Xcode integration
+
+### 5.1 Direct integration preflight — 2026-12-19 (in progress)
+
+`./gradlew --offline :shared:help --task :shared:embedAndSignAppleFrameworkForXcode` from `KMPNativeLabAndroid/` succeeded. The framework at `KMPNativeLabAndroid/shared/build/bin/iosSimulatorArm64/debugFramework/KMPNativeLabShared.framework` is a static archive. The exported Objective-C header identifies the Swift call as `CurrencyConverter.shared.convert(amountText:source:destination:)`. The Xcode project uses Debug/Release, `arm64` on the selected simulator and `ENABLE_USER_SCRIPT_SANDBOXING=YES`.
+
+A temporary Swift source imported `KMPNativeLabShared` and printed the result of converting `100.00` from `.eur` to `.usd`. `xcrun --sdk iphonesimulator swiftc -sdk "$SDK" -target arm64-apple-ios27.2-simulator -F "$FRAMEWORK_PARENT" -typecheck "$SMOKE/main.swift"` passed. The same compile invocation with `-framework KMPNativeLabShared` instead of `-typecheck` linked an executable; `otool -L` showed no dynamic dependency on `KMPNativeLabShared`. `xcrun simctl spawn E954B6A1-A2B2-4C0D-9AFB-29D57B8709A1 "$SMOKE/FrameworkSmoke"` returned `Success(minorUnits=10850)` on iPhone 17 / iOS 27.2. This verifies import, static linking and execution of the existing artifact, not app integration or framework regeneration from Xcode.
+
+Direct integration reference: https://kotlinlang.org/docs/multiplatform/multiplatform-direct-integration.html. Verified the specific behavior locally in Kotlin 2.5.0's bundled plugin sources (`AppleXcodeTasks.kt`, `SymbolicLinkToFrameworkTask.kt`, `CheckSandboxAndWriteProtectionTask.kt`): the Gradle task uses Xcode's configuration/SDK/architecture to build the framework, links it into the built-products directory via a symlink, and does not embed/sign a static framework. The plugin checks the script sandbox setting. The conventional build-phase approach requires explicit approval for a target-scoped exception; the sandbox-preserving fallback is to build the framework outside Xcode and link that artifact manually (no automatic regeneration). No security settings or app files changed; 5.1 stays unchecked.
+
+### 5.1 Direct integration completed — 2026-12-19
+
+With approval, set **User Script Sandboxing = No** only on the `KMPNativeLabIOS` app target (Debug and Release). Resolved Debug build settings showed the app at `NO` and `KMPNativeLabIOSTests` at `YES`; project default remains `YES`. This changes build-script access, not app runtime entitlements or signing settings.
+
+In Xcode, the equivalent configuration is **KMPNativeLabIOS target → Build Phases → Build KMP Framework** above **Compile Sources**, shell `/bin/sh`, dependency analysis off (Gradle owns incremental checks), and environment logging off. Script:
+
+```sh
+set -eu
+if [ "${OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED:-NO}" = YES ]; then
+    exit 0
+fi
+cd "${SRCROOT}/../KMPNativeLabAndroid"
+./gradlew --offline :shared:embedAndSignAppleFrameworkForXcode
+```
+
+`--offline` uses cached dependencies; a clean machine needs caches provisioned separately. **Build Settings → Other Linker Flags** adds `-framework KMPNativeLabShared` and preserves inherited flags. No custom search paths or Embed Frameworks entries were needed: Kotlin 2.5.0 creates a symlink in `BUILT_PRODUCTS_DIR` to `shared/build/xcode-frameworks/<configuration>/<SDK>/KMPNativeLabShared.framework`, and Xcode already searches built products. The final Gradle embed/sign task is reported `SKIPPED` for the static framework; assembly and symlink tasks still run.
+
+Verification on Xcode 27.2 (27B52), iPhone 17 / iOS 27.2 (`SIM=E954B6A1-A2B2-4C0D-9AFB-29D57B8709A1`). From the repo root, `xcodebuild -project KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj -scheme KMPNativeLabIOS -configuration "$CONFIG" -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$D" CODE_SIGNING_ALLOWED=NO build` returned **BUILD SUCCEEDED** for both `CONFIG=Debug` and `CONFIG=Release`. Gradle selected `linkDebugFrameworkIosSimulatorArm64` (up-to-date) and `linkReleaseFrameworkIosSimulatorArm64` (ran) respectively. The phase ran before Swift compilation and the app linked successfully. Temporary evidence: `debug.log`, `release.log`, `runtime.log`, and `dependencies.log` under `$TMPDIR/kmp-direct-5.1.oDPXkX`.
+
+Installed the Debug app with `xcrun simctl install "$SIM" "$APP"` and launched it with `xcrun simctl launch --terminate-running-process "$SIM" com.mauroolivo.KMPNativeLabIOS`. The debug startup call logged `KMP framework smoke test: Success(minorUnits=10850)`. `otool -L` on the app's debug dylib reported no dynamic dependency on `KMPNativeLabShared`, and the app bundle contained no embedded copy of it. This confirms compile-time import, static linking, and in-app execution; it does not verify physical-device signing or execution. The SwiftUI screen still uses the Swift baseline. Next: replace the converter through a small Swift adapter, run regression checks, and remove the temporary smoke call in 5.2.
+
+### 5.2 Swift adapter and regression checks completed — 2026-12-19
+
+`CurrencyConverter.swift` now calls Kotlin and maps the result into a native Swift enum. SwiftUI still owns observable state, picks currencies, and formats output and errors; it contains no duplicate rate lookup, parsing or arithmetic. Removed the 5.1 debug startup call. An unrecognized exported result gives a generic UI error rather than crashing or pretending to be a known domain failure.
+
+Inspected `shared/build/xcode-frameworks/Debug/iphonesimulator27.2/KMPNativeLabShared.framework/Headers/KMPNativeLabShared.h` under the Gradle root. Objective-C export provides `CurrencyConverter.shared.convert(amountText:source:destination:)`, a nonnullable protocol result and class-backed `.eur`/`.usd`. The sealed Kotlin interface is not exhaustive in Swift: success is an exported data class (`ConversionResultSuccess`, with copy/equality methods), and errors are exported singleton classes. Its nonnullable `Long` payload crosses as `int64_t` / `Int64`, not a boxed `KotlinLong` or a floating-point number. The header defines boxed `KotlinLong` and nullable bridge APIs such as `KotlinArray.get(index:)`; `Currency.entries` is an `NSArray` of currency values. The converter itself takes no nullable/collection arguments. Expected failures are typed values, so this API does not need `@Throws`; a future Kotlin API intended to surface exceptions as Swift errors needs explicitly declared `@Throws` and boundary tests, not an uncaught Kotlin throw.
+
+On iPhone 17 / iOS 27.2, the seven existing Swift parity tests and the new bridge test all passed (8 passed, 0 failed, 0 skipped in `Parity.xcresult`). The bridge test checks exact `9_007_199_254_740_993` cents (beyond binary64's exact-integer range) and a missing-rate result. From the repository root, using `SIM=E954B6A1-A2B2-4C0D-9AFB-29D57B8709A1`, the command was `xcodebuild -project KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj -scheme KMPNativeLabIOS -configuration Debug -destination "platform=iOS Simulator,id=$SIM" -derivedDataPath "$D" -resultBundlePath "$D/Parity.xcresult" -parallel-testing-enabled NO CODE_SIGNING_ALLOWED=NO test`. The test summary was checked with `xcrun xcresulttool get test-results summary --path "$D/Parity.xcresult"`.
+
+- **Reversible link error:** Ran the same Xcode build settings with action `build` and command-line `OTHER_LDFLAGS=-framework KMPNativeLabSharedTypo`. First causal diagnostic: `ld: framework 'KMPNativeLabSharedTypo' not found` (not the subsequent generic Clang failure). Removing the override restored the build; no project change was needed.
+- **Regeneration:** With the same Derived Data directory, changed the Kotlin fixture rate from `1_085_000L` to `1_100_000L`, then ran `xcodebuild ... build`. Gradle ran `compileKotlinIosSimulatorArm64` and `linkDebugFrameworkIosSimulatorArm64`, and the app showed `110.00 USD` for `100.00 EUR`. Restored the Kotlin file byte-for-byte, rebuilt with the same settings, and confirmed both Gradle tasks ran and the app returned to `108.50 USD`. Installed/launched each build with `simctl`, and checked screenshot text with Vision OCR. This matches the displayed amount/result in the Stage 2 baseline (not a pixel comparison).
+- **Evidence:** `docs/ios-stage-5.2-shared.png` captures the restored UI. Local logs, screenshots, and test bundle were under `$TMPDIR/kmp-5.2.hoeIiV` (`test.log`, `wrong-link.log`, `restored-link.log`, `rate-change.log`, `rate-restored.log`, `Parity.xcresult`). Physical-device execution and signing were not tested.
+
+Stop here. Next: Android Studio, `06_ADVANCED_INTEROP_PROMPT.md`, exercise 6.1. No commit was made.

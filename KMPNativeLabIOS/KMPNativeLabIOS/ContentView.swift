@@ -64,6 +64,8 @@ struct ContentView: View {
             Text("No fixture rate for this currency pair.").foregroundStyle(.red)
         case .overflow:
             Text("This amount is too large to convert.").foregroundStyle(.red)
+        case .unsupportedResult:
+            Text("Conversion result unavailable.").foregroundStyle(.red)
         }
     }
 }
