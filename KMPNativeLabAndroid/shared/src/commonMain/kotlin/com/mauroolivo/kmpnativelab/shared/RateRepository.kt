@@ -22,6 +22,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 private const val DEFAULT_RATE_RESPONSE = """{"rates":{"EUR_USD":1085000}}"""
+private const val FIXTURE_RESPONSE_DELAY_MILLIS = 1_500L
 
 data class RateQuote(
     val source: Currency,
@@ -89,6 +90,7 @@ private fun createRateClient(engine: HttpClientEngine): HttpClient {
 }
 
 private fun fixtureEngine() = MockEngine {
+    delay(FIXTURE_RESPONSE_DELAY_MILLIS)
     respond(
         content = DEFAULT_RATE_RESPONSE,
         status = HttpStatusCode.OK,

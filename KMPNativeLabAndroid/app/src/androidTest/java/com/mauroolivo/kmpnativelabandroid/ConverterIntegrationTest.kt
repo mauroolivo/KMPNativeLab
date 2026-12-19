@@ -29,6 +29,29 @@ class ConverterIntegrationTest {
     }
 
     @Test
+    fun asyncRateCanRefreshAndObserveFixtureUpdates() {
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Loaded rate: 1.085000 EUR to USD")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Loaded rate: 1.085000 EUR to USD").assertIsDisplayed()
+        composeRule.onNodeWithText("Refresh rate").performClick()
+        composeRule.onNodeWithText("Loading rate").assertIsDisplayed()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Loaded rate: 1.085000 EUR to USD")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Loaded rate: 1.085000 EUR to USD").assertIsDisplayed()
+
+        composeRule.onNodeWithText("Observe updates").performClick()
+        composeRule.waitUntil(5_000) {
+            composeRule.onAllNodesWithText("Latest update: 1.090000 EUR to USD")
+                .fetchSemanticsNodes().isNotEmpty()
+        }
+        composeRule.onNodeWithText("Latest update: 1.090000 EUR to USD").assertIsDisplayed()
+    }
+
+    @Test
     fun selectedSharedCurrenciesSurviveRecreationAndDisplayMissingRate() {
         composeRule.onNodeWithText("EUR").performClick()
         composeRule.onAllNodesWithText("USD")[1].performClick()

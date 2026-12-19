@@ -191,6 +191,23 @@ Verification from `KMPNativeLabAndroid/`:
 
 No Android UI, Swift implementation or live networking was added. Next: Stage 6.2, connect the shared repository to the native Android UI.
 
+### 6.2 Android async UI completed — 2026-12-19
+
+Connected the native Compose converter screen to the common `RateRepository` through an Android `RateViewModel`. A separate async-rate panel automatically loads the selected currency pair and offers Refresh/Retry, loading, loaded-rate and typed-error presentation. Changing either currency starts a new lookup. Refreshing cancels the previous request first, so an obsolete request cannot overwrite the latest result. Shared converter behavior remains unchanged and continues to use its deterministic conversion fixture.
+
+The streaming example is intentionally separate from request/response refresh: Observe updates collects `observeFixtureUpdates()` and displays the most recent quote; Stop updates cancels collection. Both jobs use `viewModelScope`, so ViewModel clearing cancels outstanding work and closes the repository-owned Ktor client. The app-local `RateDataSource` boundary allows deterministic ViewModel tests without changing the shared API. Expected `IOException` request failures are displayed for retry; coroutine cancellation is rethrown, and unrelated programming/runtime exceptions are not hidden.
+
+Added three Android JVM tests covering a missing-rate error followed by successful retry, cancellation of a superseded request and cancellation on ViewModel clearing, and Flow collection cancellation when stopped. Extended Compose instrumentation coverage to refresh the default rate and observe the second Flow fixture. Captured the running native screen at `docs/android-stage-6.2-async.png`.
+
+The MockEngine HTTP fixture waits 1.5 seconds before returning its fixed response so the loading presentation is observable during manual use. This is a local deterministic delay, not simulated network traffic; the separate fixture Flow retains its 250 ms interval. Captured the in-progress spinner and "Loading rate" state in `docs/android-stage-6.2-loading.png`.
+
+Verification from `KMPNativeLabAndroid/`:
+
+- `./gradlew --offline :shared:allTests` returned **BUILD SUCCESSFUL**; the common tests passed on Android host and iOS simulator targets. Kotlin/Native again logged inaccessible cached archive-member warnings, but all tasks completed successfully.
+- `./gradlew --offline :app:testDebugUnitTest :app:connectedDebugAndroidTest :app:assembleDebug` returned **BUILD SUCCESSFUL** on Pixel_8 / Android 17. Three new ViewModel tests and the existing JVM sample passed; all four converter integration tests plus the sample instrumentation test passed (five total). The APK installed and launched on the emulator, and the screenshot confirms the shared converter result plus async loaded-rate result.
+
+No Swift implementation was changed. The framework header from 6.1 records the suspend function as a callback-shaped Objective-C API and Flow as a raw Kotlin Flow protocol; actual Swift call/cancellation behavior remains unverified. Next: Stage 6.3 in Xcode, inspect that export behavior and add a native Swift async adapter. No commit was created.
+
 ## Stage 5 — Xcode integration
 
 ### 5.1 Direct integration preflight — 2026-12-19 (in progress)

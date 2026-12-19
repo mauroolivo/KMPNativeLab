@@ -8,4 +8,13 @@
     <string name="invalid_amount">Enter a nonnegative amount with up to two decimal places using a dot.</string>
     <string name="missing_rate">No fixture rate is available for this currency pair.</string>
     <string name="conversion_overflow">The amount is too large to convert.</string>
+    <string name="async_rate_title">Asynchronous rate request</string>
+    <string name="loading_rate">Loading rate</string>
+    <string name="loaded_rate">Loaded rate: %1$s %2$s to %3$s</string>
+    <string name="refresh_rate">Refresh rate</string>
+    <string name="retry_rate">Retry</string>
+    <string name="rate_updates_title">Streaming fixture updates</string>
+    <string name="fixture_update">Latest update: %1$s %2$s to %3$s</string>
+    <string name="observe_updates">Observe updates</string>
+    <string name="stop_updates">Stop updates</string>
 </resources>

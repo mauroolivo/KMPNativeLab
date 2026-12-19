@@ -4,10 +4,10 @@ The only live course status file. Update after every exercise. Keep detailed tec
 
 ## Resume here
 
-- Current stage/exercise: 6.2
-- IDE: Android Studio
-- Status: Stage 6.1 complete; shared Ktor repository and Flow fixtures pass on Android and iOS simulator.
-- Next action: Connect the repository to the native Compose screen with refresh, loading, error and retry.
+- Current stage/exercise: 6.3
+- IDE: Xcode
+- Status: Stages 6.1 and 6.2 complete. Android Compose now demonstrates refresh/retry requests and a separately controlled fixture stream.
+- Next action: Inspect the generated framework header and verify Swift's actual suspend/Flow export behavior, then add a small native Swift async adapter.
 - Limitations: The repository deliberately uses Ktor MockEngine fixtures; no real service or platform networking engine is configured.
 
 ## Checklist
@@ -23,8 +23,8 @@ The only live course status file. Update after every exercise. Keep detailed tec
 - [x] 4.1 Android integration and verification
 - [x] 5.1 Xcode direct integration
 - [x] 5.2 Swift adapter and regression checks
-- [ ] 6.1 Shared async repository (Android Studio)
-- [ ] 6.2 Android async UI (Android Studio)
+- [x] 6.1 Shared async repository (Android Studio)
+- [x] 6.2 Android async UI (Android Studio)
 - [ ] 6.3 Swift interoperability and async UI (Xcode)
 - [ ] 6.4 Cross-platform checks (Xcode / Android Studio)
 - [ ] 7.1 Distribution and integration audit
@@ -42,24 +42,25 @@ The only live course status file. Update after every exercise. Keep detailed tec
 | Android app module / package / emulator               | `:app`, `com.mauroolivo.kmpnativelabandroid`; AVD `Pixel_8` available                                                                                                                                            |
 | iOS project / target / scheme / simulator             | `KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj`; target and scheme `KMPNativeLabIOS`; iPhone 17 / iOS 27.2 |
 | Shared module / framework import name / Apple targets | `KMPNativeLabAndroid/shared` (`:shared`); framework/module `KMPNativeLabShared`; `iosArm64`, `iosSimulatorArm64`; Debug and Release Xcode simulator builds passed. |
-| Export mechanism / async adapter                      | Objective-C framework export; async adapter pending.                                                                                                                                                                                                          |
+| Export mechanism / async adapter                      | Objective-C framework export; suspend function is callback-shaped and Flow is a raw Kotlin Flow protocol; Swift adapter/runtime behavior pending Stage 6.3. |
 
 ## Contract and decisions
 
 - Fixture specification / rounding: Integer minor units; rates in millionths; half-up ties; exact inputs, failures and overflow rules in `docs/KMP_LAB_JOURNAL.md`.
 - Native apps: Compose calls the shared Kotlin converter directly; SwiftUI calls it through a thin Swift adapter. Both retain native presentation.
 - Shared API: `CurrencyConverter.convert(amountText, source, destination)` returns success with integer minor units or a typed domain failure. Shared fixture tests pass on Android and iOS simulator.
+- Android async UI: `RateViewModel` owns the repository and its request/Flow jobs in `viewModelScope`; refreshing cancels a superseded request, Stop cancels stream collection, and ViewModel clearing closes the repository.
 - Direct integration configuration: App-only Run Script before Compile Sources invokes `./gradlew --offline :shared:embedAndSignAppleFrameworkForXcode`; app-only script sandbox exception approved. Static link; no embedding.
 - Known constraints and unverified items: No reverse fixture rate. iOS device execution is unverified. Kotlin/Native test linking emitted cached-archive warnings; Xcode 27.2 is newer than Kotlin's listed 27.0.
-- Journal / evidence: `docs/KMP_LAB_JOURNAL.md`, `docs/ios-stage-2.1-baseline.png`, `docs/ios-stage-5.2-shared.png`.
+- Journal / evidence: `docs/KMP_LAB_JOURNAL.md`, `docs/android-stage-6.2-async.png`, `docs/android-stage-6.2-loading.png`, `docs/ios-stage-2.1-baseline.png`, `docs/ios-stage-5.2-shared.png`.
 
 ## Last handoff (overwrite each time)
 
-- Completed exercise: 6.1 shared async repository.
-- What changed: Pinned Ktor/coroutines dependencies, common repository and DTO, deterministic MockEngine/Flow fixtures, common tests, journal and progress.
-- Verification: 13 shared tests passed on Android and 13 on iOS simulator; app JVM tests and Android build passed; device and simulator frameworks linked. Exported suspend callback and Flow API recorded in journal.
-- Open issue: No live endpoint or platform networking engine is configured; UI integration is 6.2. Kotlin/Native linker emitted cache warnings despite passing.
-- Next exercise, IDE and prompt: 6.2 Android async UI, Android Studio, `06_ADVANCED_INTEROP_PROMPT.md`.
-- Git checkpoint if approved: Stage 6.1 changes are uncommitted; existing last commit was `1618573`.
+- Completed exercise: 6.2 Android async UI.
+- What changed: Added the Compose rate-request panel with refresh/loading/result/error/retry, a separate start/stop fixture Flow demo, ViewModel-scoped cancellation and cleanup, focused ViewModel/instrumentation tests, and screenshot evidence.
+- Verification: `:shared:allTests` passed; `:app:testDebugUnitTest`, `:app:connectedDebugAndroidTest`, and `:app:assembleDebug` passed. JVM: three ViewModel tests and the sample unit test. Pixel_8 / Android 17: four converter integration tests and the sample instrumentation test. Screenshot: `docs/android-stage-6.2-async.png`.
+- Open issue: No live endpoint or platform networking engine is configured. Kotlin/Native test linking again emitted cached-archive warnings despite passing.
+- Next exercise, IDE and prompt: 6.3 Swift interoperability and async UI, Xcode, `06_ADVANCED_INTEROP_PROMPT.md`. Do not edit Swift implementation during the Android exercise.
+- Git checkpoint: Stages 6.1 and 6.2 remain uncommitted; no commit was created.
 
 Check off an exercise only after its required checks succeed, or record the explicitly accepted limitation. Do not mark optional work as completed if skipped.
