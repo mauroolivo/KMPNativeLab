@@ -4,10 +4,10 @@ The only live course status file. Update after every exercise. Keep detailed tec
 
 ## Resume here
 
-- Current stage/exercise: 6.3
+- Current stage/exercise: 6.4
 - IDE: Xcode
-- Status: Stages 6.1 and 6.2 complete. Android Compose now demonstrates refresh/retry requests and a separately controlled fixture stream.
-- Next action: Inspect the generated framework header and verify Swift's actual suspend/Flow export behavior, then add a small native Swift async adapter.
+- Status: 6.3 complete. Swift async adapter and native fixture screen built; 13 simulator tests passed, including Kotlin cancellation callbacks.
+- Next action: Follow 6.4 in `06_ADVANCED_INTEROP_PROMPT.md` for cross-platform checks, manual simulator navigation, and screenshots.
 - Limitations: The repository deliberately uses Ktor MockEngine fixtures; no real service or platform networking engine is configured.
 
 ## Checklist
@@ -25,7 +25,7 @@ The only live course status file. Update after every exercise. Keep detailed tec
 - [x] 5.2 Swift adapter and regression checks
 - [x] 6.1 Shared async repository (Android Studio)
 - [x] 6.2 Android async UI (Android Studio)
-- [ ] 6.3 Swift interoperability and async UI (Xcode)
+- [x] 6.3 Swift interoperability and async UI (Xcode)
 - [ ] 6.4 Cross-platform checks (Xcode / Android Studio)
 - [ ] 7.1 Distribution and integration audit
 - [ ] 7.2 Setup guide, article and evidence
@@ -42,7 +42,7 @@ The only live course status file. Update after every exercise. Keep detailed tec
 | Android app module / package / emulator               | `:app`, `com.mauroolivo.kmpnativelabandroid`; AVD `Pixel_8` available                                                                                                                                            |
 | iOS project / target / scheme / simulator             | `KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj`; target and scheme `KMPNativeLabIOS`; iPhone 17 / iOS 27.2 |
 | Shared module / framework import name / Apple targets | `KMPNativeLabAndroid/shared` (`:shared`); framework/module `KMPNativeLabShared`; `iosArm64`, `iosSimulatorArm64`; Debug and Release Xcode simulator builds passed. |
-| Export mechanism / async adapter                      | Objective-C framework export; suspend function is callback-shaped and Flow is a raw Kotlin Flow protocol; Swift adapter/runtime behavior pending Stage 6.3. |
+| Export mechanism / async adapter                      | Objective-C framework export; request/Flow bridge returns `RateCancellationHandle` and terminal callback variants. Swift adapts them to async/await and AsyncThrowingStream; simulator tests observed Kotlin cancellation. |
 
 ## Contract and decisions
 
@@ -50,17 +50,18 @@ The only live course status file. Update after every exercise. Keep detailed tec
 - Native apps: Compose calls the shared Kotlin converter directly; SwiftUI calls it through a thin Swift adapter. Both retain native presentation.
 - Shared API: `CurrencyConverter.convert(amountText, source, destination)` returns success with integer minor units or a typed domain failure. Shared fixture tests pass on Android and iOS simulator.
 - Android async UI: `RateViewModel` owns the repository and its request/Flow jobs in `viewModelScope`; refreshing cancels a superseded request, Stop cancels stream collection, and ViewModel clearing closes the repository.
+- Swift cancellation bridge: `RateRepositoryBridge` returns an operation-specific `RateCancellationHandle`, reports one terminal result, and closes its repository/scope when its owner calls `close()`.
 - Direct integration configuration: App-only Run Script before Compile Sources invokes `./gradlew --offline :shared:embedAndSignAppleFrameworkForXcode`; app-only script sandbox exception approved. Static link; no embedding.
 - Known constraints and unverified items: No reverse fixture rate. iOS device execution is unverified. Kotlin/Native test linking emitted cached-archive warnings; Xcode 27.2 is newer than Kotlin's listed 27.0.
 - Journal / evidence: `docs/KMP_LAB_JOURNAL.md`, `docs/android-stage-6.2-async.png`, `docs/android-stage-6.2-loading.png`, `docs/ios-stage-2.1-baseline.png`, `docs/ios-stage-5.2-shared.png`.
 
 ## Last handoff (overwrite each time)
 
-- Completed exercise: 6.2 Android async UI.
-- What changed: Added the Compose rate-request panel with refresh/loading/result/error/retry, a separate start/stop fixture Flow demo, ViewModel-scoped cancellation and cleanup, focused ViewModel/instrumentation tests, and screenshot evidence.
-- Verification: `:shared:allTests` passed; `:app:testDebugUnitTest`, `:app:connectedDebugAndroidTest`, and `:app:assembleDebug` passed. JVM: three ViewModel tests and the sample unit test. Pixel_8 / Android 17: four converter integration tests and the sample instrumentation test. Screenshot: `docs/android-stage-6.2-async.png`.
-- Open issue: No live endpoint or platform networking engine is configured. Kotlin/Native test linking again emitted cached-archive warnings despite passing.
-- Next exercise, IDE and prompt: 6.3 Swift interoperability and async UI, Xcode, `06_ADVANCED_INTEROP_PROMPT.md`. Do not edit Swift implementation during the Android exercise.
-- Git checkpoint: Stages 6.1 and 6.2 remain uncommitted; no commit was created.
+- Completed exercise: 6.3 Swift interoperability and async UI.
+- What changed: Swift async adapter, native Fixture Rates screen, view-state lifetime handling, and five fixture tests.
+- Verification: 13 passed on iPhone 17 / iOS 27.2. Kotlin terminal cancellation observed for rapid refresh, stream cancellation and screen-state exit. Exact command and result bundle in journal.
+- Open issue: Back-button navigation and screenshots are pending 6.4; screen-state exit was tested directly. No live networking or device verification.
+- Next exercise, IDE and prompt: 6.4 cross-platform verification, Xcode and Android Studio as needed, `06_ADVANCED_INTEROP_PROMPT.md`.
+- Git checkpoint: No commit created for 6.3.
 
 Check off an exercise only after its required checks succeed, or record the explicitly accepted limitation. Do not mark optional work as completed if skipped.

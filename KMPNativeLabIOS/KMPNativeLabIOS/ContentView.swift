@@ -38,6 +38,10 @@ struct ContentView: View {
                 Section("Result") {
                     resultView
                 }
+
+                Section {
+                    NavigationLink("Fixture Rates") { FixtureRatesView() }
+                }
             }
             .navigationTitle("Currency Converter")
         }
