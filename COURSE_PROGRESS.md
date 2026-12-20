@@ -4,10 +4,10 @@ The only live course status file. Update after every exercise. Keep detailed tec
 
 ## Resume here
 
-- Current stage/exercise: 6.4
-- IDE: Xcode
-- Status: 6.3 complete. Swift async adapter and native fixture screen built; 13 simulator tests passed, including Kotlin cancellation callbacks.
-- Next action: Follow 6.4 in `06_ADVANCED_INTEROP_PROMPT.md` for cross-platform checks, manual simulator navigation, and screenshots.
+- Current stage/exercise: 7.1
+- IDE: VS Code
+- Status: 6.4 complete. Automated checks passed on both platforms and Mauro confirmed the manual iOS checks.
+- Next action: Open `07_PUBLICATION_PROMPT.md` and start the distribution and existing-project audit.
 - Limitations: The repository deliberately uses Ktor MockEngine fixtures; no real service or platform networking engine is configured.
 
 ## Checklist
@@ -26,7 +26,7 @@ The only live course status file. Update after every exercise. Keep detailed tec
 - [x] 6.1 Shared async repository (Android Studio)
 - [x] 6.2 Android async UI (Android Studio)
 - [x] 6.3 Swift interoperability and async UI (Xcode)
-- [ ] 6.4 Cross-platform checks (Xcode / Android Studio)
+- [x] 6.4 Cross-platform checks (Xcode / Android Studio)
 - [ ] 7.1 Distribution and integration audit
 - [ ] 7.2 Setup guide, article and evidence
 
@@ -53,15 +53,15 @@ The only live course status file. Update after every exercise. Keep detailed tec
 - Swift cancellation bridge: `RateRepositoryBridge` returns an operation-specific `RateCancellationHandle`, reports one terminal result, and closes its repository/scope when its owner calls `close()`.
 - Direct integration configuration: App-only Run Script before Compile Sources invokes `./gradlew --offline :shared:embedAndSignAppleFrameworkForXcode`; app-only script sandbox exception approved. Static link; no embedding.
 - Known constraints and unverified items: No reverse fixture rate. iOS device execution is unverified. Kotlin/Native test linking emitted cached-archive warnings; Xcode 27.2 is newer than Kotlin's listed 27.0.
-- Journal / evidence: `docs/KMP_LAB_JOURNAL.md`, `docs/android-stage-6.2-async.png`, `docs/android-stage-6.2-loading.png`, `docs/ios-stage-2.1-baseline.png`, `docs/ios-stage-5.2-shared.png`.
+- Journal / evidence: `docs/KMP_LAB_JOURNAL.md`, `docs/android-stage-6.4-fixture.png`, `docs/ios-stage-6.4-converter.png`, `docs/android-stage-6.2-async.png`, `docs/android-stage-6.2-loading.png`, `docs/ios-stage-2.1-baseline.png`, `docs/ios-stage-5.2-shared.png`.
 
 ## Last handoff (overwrite each time)
 
-- Completed exercise: 6.3 Swift interoperability and async UI.
-- What changed: Swift async adapter, native Fixture Rates screen, view-state lifetime handling, and five fixture tests.
-- Verification: 13 passed on iPhone 17 / iOS 27.2. Kotlin terminal cancellation observed for rapid refresh, stream cancellation and screen-state exit. Exact command and result bundle in journal.
-- Open issue: Back-button navigation and screenshots are pending 6.4; screen-state exit was tested directly. No live networking or device verification.
-- Next exercise, IDE and prompt: 6.4 cross-platform verification, Xcode and Android Studio as needed, `06_ADVANCED_INTEROP_PROMPT.md`.
-- Git checkpoint: No commit created for 6.3.
+- Completed exercise: 6.4 Cross-platform verification.
+- What changed: Test and simulator evidence recorded; no app or shared source changes.
+- Verification: 13 Swift, 17 shared per target, 4 Android JVM, and 5 Android emulator tests passed. Mauro confirmed the manual iOS navigation, retry, and stream checks.
+- Open issue: The iOS converter screenshot is saved; the iOS completed-stream screenshot is not in the repository. No live networking or physical-device verification.
+- Next exercise, IDE and prompt: 7.1 distribution and existing-project audit, VS Code, `07_PUBLICATION_PROMPT.md`.
+- Git checkpoint: No commit created for 6.4.
 
 Check off an exercise only after its required checks succeed, or record the explicitly accepted limitation. Do not mark optional work as completed if skipped.
