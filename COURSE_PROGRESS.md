@@ -4,10 +4,10 @@ The only live course status file. Update after every exercise. Keep detailed tec
 
 ## Resume here
 
-- Current stage/exercise: 7.1
+- Current stage/exercise: Complete
 - IDE: VS Code
-- Status: 6.4 complete. Automated checks passed on both platforms and Mauro confirmed the manual iOS checks.
-- Next action: Open `07_PUBLICATION_PROMPT.md` and start the distribution and existing-project audit.
+- Status: Stages 7.1 and 7.2 complete. Integration audit and publication materials have been documented from verified lab evidence.
+- Next action: Mauro review, optional publication approval and follow-up production verification.
 - Limitations: The repository deliberately uses Ktor MockEngine fixtures; no real service or platform networking engine is configured.
 
 ## Checklist
@@ -27,21 +27,21 @@ The only live course status file. Update after every exercise. Keep detailed tec
 - [x] 6.2 Android async UI (Android Studio)
 - [x] 6.3 Swift interoperability and async UI (Xcode)
 - [x] 6.4 Cross-platform checks (Xcode / Android Studio)
-- [ ] 7.1 Distribution and integration audit
-- [ ] 7.2 Setup guide, article and evidence
+- [x] 7.1 Distribution and integration audit
+- [x] 7.2 Setup guide, article and evidence
 
 ## Environment (fill in; never guess)
 
-| Item                                                  | Actual value / evidence                                                                                                                                                                                          |
-| ----------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| macOS / host architecture                             | macOS 26.6.2 / arm64                                                                                                                                                                                             |
-| Xcode / Swift / SDK / deployment target               | Xcode 27.2 (27B52), Swift 6.4.2 (project language mode Swift 5), simulator SDK and deployment target iOS 27.2 |
-| Android Studio / SDK / JDK                            | Android Studio 2026.1; SDK `/Users/mauro/Library/Android/sdk` (platforms 36 and 37.0; build tools 35.0.0 and 36.0.0); bundled JBR 25.0.2, standalone Java 17.0.15                                                |
-| Kotlin / KMP / AGP / Gradle                           | KMP and Compose plugins 2.5.0, AGP 9.3.3, Gradle wrapper 9.5.0; Gradle daemon JDK 25. Android and shared target builds passed; Xcode 27.2 is newer than Kotlin's listed 27.0. |
-| Gradle root / wrapper command                         | `KMPNativeLabAndroid/`; `cd KMPNativeLabAndroid && ./gradlew <task>`                                                                                                                                             |
-| Android app module / package / emulator               | `:app`, `com.mauroolivo.kmpnativelabandroid`; AVD `Pixel_8` available                                                                                                                                            |
-| iOS project / target / scheme / simulator             | `KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj`; target and scheme `KMPNativeLabIOS`; iPhone 17 / iOS 27.2 |
-| Shared module / framework import name / Apple targets | `KMPNativeLabAndroid/shared` (`:shared`); framework/module `KMPNativeLabShared`; `iosArm64`, `iosSimulatorArm64`; Debug and Release Xcode simulator builds passed. |
+| Item                                                  | Actual value / evidence                                                                                                                                                                                                    |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| macOS / host architecture                             | macOS 26.6.2 / arm64                                                                                                                                                                                                       |
+| Xcode / Swift / SDK / deployment target               | Xcode 27.2 (27B52), Swift 6.4.2 (project language mode Swift 5), simulator SDK and deployment target iOS 27.2                                                                                                              |
+| Android Studio / SDK / JDK                            | Android Studio 2026.1; SDK `/Users/mauro/Library/Android/sdk` (platforms 36 and 37.0; build tools 35.0.0 and 36.0.0); bundled JBR 25.0.2, standalone Java 17.0.15                                                          |
+| Kotlin / KMP / AGP / Gradle                           | KMP and Compose plugins 2.5.0, AGP 9.3.3, Gradle wrapper 9.5.0; Gradle daemon JDK 25. Android and shared target builds passed; Xcode 27.2 is newer than Kotlin's listed 27.0.                                              |
+| Gradle root / wrapper command                         | `KMPNativeLabAndroid/`; `cd KMPNativeLabAndroid && ./gradlew <task>`                                                                                                                                                       |
+| Android app module / package / emulator               | `:app`, `com.mauroolivo.kmpnativelabandroid`; AVD `Pixel_8` available                                                                                                                                                      |
+| iOS project / target / scheme / simulator             | `KMPNativeLabIOS/KMPNativeLabIOS.xcodeproj`; target and scheme `KMPNativeLabIOS`; iPhone 17 / iOS 27.2                                                                                                                     |
+| Shared module / framework import name / Apple targets | `KMPNativeLabAndroid/shared` (`:shared`); framework/module `KMPNativeLabShared`; `iosArm64`, `iosSimulatorArm64`; Debug and Release Xcode simulator builds passed.                                                         |
 | Export mechanism / async adapter                      | Objective-C framework export; request/Flow bridge returns `RateCancellationHandle` and terminal callback variants. Swift adapts them to async/await and AsyncThrowingStream; simulator tests observed Kotlin cancellation. |
 
 ## Contract and decisions
@@ -57,11 +57,11 @@ The only live course status file. Update after every exercise. Keep detailed tec
 
 ## Last handoff (overwrite each time)
 
-- Completed exercise: 6.4 Cross-platform verification.
-- What changed: Test and simulator evidence recorded; no app or shared source changes.
-- Verification: 13 Swift, 17 shared per target, 4 Android JVM, and 5 Android emulator tests passed. Mauro confirmed the manual iOS navigation, retry, and stream checks.
-- Open issue: The iOS converter screenshot is saved; the iOS completed-stream screenshot is not in the repository. No live networking or physical-device verification.
-- Next exercise, IDE and prompt: 7.1 distribution and existing-project audit, VS Code, `07_PUBLICATION_PROMPT.md`.
-- Git checkpoint: No commit created for 6.4.
+- Completed exercise: 7.2 Publication materials.
+- What changed: Added `docs/KMP_IOS_INTEGRATION_GUIDE.md`, `docs/KMP_SWIFT_INTEROP_CHEATSHEET.md`, `docs/ARTICLE_KMP_NATIVE_UI_SHARED_LOGIC.md`, and `docs/KMP_CAPTURE_PLAN.md`.
+- Verification: Documents pass Markdown whitespace checks and are based on actual project files and recorded journal evidence. Android and iOS builds/tests, direct integration and cancellation evidence remain as documented in the journal.
+- Open issue: External publication is not authorized. Physical-device, live-network, Release/archive, XCFramework/binary package, signing and CI checks remain open.
+- Next exercise, IDE and prompt: Mauro review and optional revision; no automated course exercise remains.
+- Git checkpoint: No commit created for 7.2.
 
 Check off an exercise only after its required checks succeed, or record the explicitly accepted limitation. Do not mark optional work as completed if skipped.

@@ -290,3 +290,32 @@ Both platforms verified the default 108.50 USD conversion, rate 1,085,000 millio
 Cross-language diagnostic: `swift.log` reports `rapidRefreshCancelsSupersededKotlinRequest()` passed. The assertion receives `.request` only when the Swift adapter sees the actual Kotlin `RateBridgeTerminalCancelled` object. Generated Objective-C header Swift names: `startRateRequest(source:destination:onTerminal:)` and `startFixtureUpdates(onUpdate:onTerminal:)` both return `RateCancellationHandle`, whose `cancel()` is called from Swift cancellation. This is bridge evidence, not a Back-button trace.
 
 Mauro confirmed the manual iPhone 17 smoke checks: Back during loading and a clean reopen, USD → EUR failure and Retry, and a successful EUR → USD request with a completed stream. The simulator showed the converter when captured, so the [iOS screenshot](ios-stage-6.4-converter.png) documents the 108.50 USD conversion, not the completed stream. Add a dedicated iOS Fixture Rates screenshot to the Stage 7 capture list. No live networking or physical-device verification. No commit created.
+
+### 7.1 Distribution and existing-project audit completed — 2026-12-20
+
+No app or shared source changes were made. Inspected the real `shared/build.gradle.kts`, Xcode project, Gradle wrapper, direct-integration Run Script, static framework configuration, exported Swift/Objective-C call sites, and previously recorded evidence.
+
+**Disposable checkout verification.** Cloned the repository into `/tmp/kmp-clean-5cAymX` and ran the wrapper offline. `:app:assembleDebug` completed **BUILD SUCCESSFUL** with 46 tasks. The standalone `:shared:embedAndSignAppleFrameworkForXcode` task cannot run outside Xcode: it requires `SDK_NAME`, `CONFIGURATION`, `TARGET_BUILD_DIR`, `ARCHS`, `FRAMEWORKS_FOLDER_PATH`, and related environment variables, so a clean standalone invocation correctly failed before framework generation. This is a task-contract check, not an app build failure.
+
+Ran Xcode test from the disposable clone with iPhone 17 / iOS 27.3, Xcode 27.2-era project settings, and `CODE_SIGNING_ALLOWED=NO`. The normal app build invoked `embedAndSignAppleFrameworkForXcode`, produced `KMPNativeLabShared.framework` under `shared/build/xcode-frameworks/Debug/iphonesimulator27.3/`, and **13/13 tests passed**. The framework binary is a `current ar archive`, has `arm64` architecture, and exports `KMPNativeLabShared.h`. A result bundle at `/tmp/kmp-clean-xcode-audit-20261220/Parity.xcresult` recorded 13 passed, 0 failed, 0 skipped. This verifies direct source-project integration and static linking in a clean clone, not binary distribution.
+
+**Distribution decisions.** Direct Gradle-to-Xcode integration is the simplest and current verified mode: Xcode runs the shared Gradle task before compile, links `-framework KMPNativeLabShared`, and the app bundle does not need an embedded copy because the framework is static. It keeps Gradle and Xcode tightly coupled, requires the repository and Android toolchain in the iOS build environment, and adds Gradle invocation cost. It is appropriate for an incremental lab and an existing project that may want to co-locate source and binaries, but CI must provision Java, Gradle dependencies, SDKs and build scripts consistently.
+
+No `XCFramework`, `assembleXCFramework`, or SwiftPM/CocoaPods distribution task is configured in the Gradle task surface. Therefore XCFramework generation and a binary SwiftPM/CocoaPods consumer were not executed. A repository or team would need an explicit packaging task, versioned artifact, slice archive (device arm64 and simulator arm64/simulator x86_64 if supported), checksum and signing policy, plus a real consuming-project test that proves only one framework is linked. These remain optional alternatives and must not be presented as verified in this lab.
+
+**Mature iOS adoption audit.** Preserve native SwiftUI for presentation, navigation and lifecycle. Adopt shared pure domain logic first: parsing, fixture/rate lookup, checked arithmetic, typed failures and async repositories are suitable boundaries. Keep Swift-owned UI state and thin adapters/lifetime handling. For release builds, use a fixed Kotlin/Gradle/AGP/Gradle-JDK compatibility matrix, separate Android and Apple build environments as needed, preserve static/dynamic link naming, run framework and app tests, and verify generated Objective-C headers after Kotlin upgrades. Ownership and rollback should proceed module-by-module: native baseline remains available, shared implementation is integrated behind a stable adapter, and a feature flag or native fallback can be retained until parity and cancellation limits are measured. No clean timing measurement or production benchmark was performed.
+
+Open production checks: iOS physical device, Release/archive signing and symbols, CocoaPods/SwiftPM/XCFramework packaging, simulator/device architecture coverage, live MockEngine/network boundaries, CI cache provision, Gradle configuration cache health, and no duplicate framework/linking. No live networking or secrets were used. No commit created for 7.1.
+
+### 7.2 Publication materials completed — 2026-12-20
+
+Created four source-controlled documentation drafts using actual repository files and recorded lab evidence:
+
+- `docs/KMP_IOS_INTEGRATION_GUIDE.md`: prerequisites, verified version table, direct Xcode integration, static framework behavior, Swift adapter, testing, troubleshooting, binary alternatives and adoption/rollback checklist.
+- `docs/KMP_SWIFT_INTEROP_CHEATSHEET.md`: generated API shape, Kotlin/Swift type mapping, nullability, sealed result mapping, request/Flow adaptation, cancellation ownership and lifecycle caveats.
+- `docs/ARTICLE_KMP_NATIVE_UI_SHARED_LOGIC.md`: complete editorial draft in Problem, Investigation, Implementation, Stress test, Evidence and Production implications framing.
+- `docs/KMP_CAPTURE_PLAN.md`: verified image inventory, missing capture specifications, reproduction steps, test evidence and captions.
+
+The documents distinguish verified simulator/build evidence from documented alternatives and open production work. They do not claim live-network, physical-device, archive/signing, SwiftPM/CocoaPods/XCFramework or CI verification. They also do not claim measured maintenance or timing savings.
+
+External publication was not performed and remains subject to Mauro's approval. No Git commit was created for Stage 7.2.

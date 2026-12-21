@@ -1,0 +1,8 @@
+{
+    "chat.tools.terminal.autoApprove": {
+        "printf": true,
+        "/usr/bin/git": true,
+        "/usr/bin/find": true,
+        "/usr/bin/sed": true
+    }
+}
